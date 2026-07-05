@@ -1,0 +1,50 @@
+HI! Here we have a brief explanation of how to use Iptables Firewall in your network.
+
+
+First, lets explain that Iptables is a open-source Firewall used in Linux-like distributions. In this case, It was installed and configured in a Ubuntu 11 operational System.
+As any other Firewall tool, Iptables serve to guarantee conection for hosts and servers and block all possible bad traffic coming to your network.
+
+###############
+  Rules
+###############
+
+The rules are simple e practical, you only need to learn the syntax for each situation. For instance, if you need to let any traffic coming for external network into you LAN you can use this following rule. 
+
+1. iptables -A FORWARD -p tcp -i enp0s3 -o enp0s8 -j ACCEPT 
+
+-A it appends to the FORWARD chain where it let the network packets pass through the firewall.
+
+-p specifies the protocol 
+
+-i specifies the external interface (the one connects to the Internet)
+
+-o specifies the internal interface (the one connects to the LAN)
+
+-J specifies the action when the condition is true.
+
+
+But you can simply let any traffic pass by the Firewall or it will be useless. You gonna need some DROP rules. 
+
+2. iptables -A FORWARD -s 200.105.0.0/24 -j DROP
+
+In this example we blocked the connection for the public network 200.105.0.0/24. If we know it is a possible dangerous IP we can use the Iptables to block automatically any packet coming from this specific network. 
+
+In fact, the DROP policy is largely used in Firewalls, when the Firewall drops all connects and only let
+specific rules for minimum external expose. Here is a example of Drop rule.
+
+3. iptables -A FORWARD -j DROP
+
+Here all kinds of connections are blocked by Firewall.
+
+For finish this topic lets give a example o NAT rule. NAT stands for "Network Address Translation" and it is necessary for privete ipV4s address in a network, can access the Internet.
+
+4. iptables -t nat -A PREROUTING -p tcp -i enp0s3 -dport 8080 -j DNAT -to 192.168.10.10:80
+
+Here the packets coming frow the LAN, before they are routing by the firewall, are send to the IP Destination 192.168.10.10 in the web standart port 80.
+
+5. iptables -t nat -A FORWARD -d 192.168.10.10 -dport 80 -j ACCEPT 
+
+And finally this rule let the response from external connections for the ip 192.168.10.10 web port 80.
+
+Thank You for reading! 
+
